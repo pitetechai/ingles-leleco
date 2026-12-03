@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inglês para o Leleco - Aulas 1 a 5</title>
+<style>
+  :root{--bg:#f5f6f8;--card:#fff;--txt:#1c2330;--mut:#667085;--line:#d9dee7;--acc:#2456d6;--soft:#eef3ff;--ok:#137a46;--bad:#b42318}
+  @media (prefers-color-scheme:dark){:root{--bg:#11141a;--card:#1a1f28;--txt:#e7eaf0;--mut:#98a2b3;--line:#303747;--acc:#7aa2ff;--soft:#1f2940;--ok:#5fd397;--bad:#ff8a7a}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 system-ui,"Segoe UI",sans-serif}
+  main{max-width:780px;margin:0 auto;padding:16px 16px 80px}
+  h1{font-size:1.6rem;margin:8px 0 0} h2{font-size:1.3rem;margin:22px 0 2px} h3{font-size:1rem;margin:0 0 10px}
+  .mut{color:var(--mut);font-size:.92rem}
+  nav{position:sticky;top:0;background:var(--bg);padding:10px 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line);z-index:2}
+  button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:8px;padding:6px 12px;cursor:pointer}
+  button.on,button.main{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+  #status{margin-left:auto;color:var(--ok);font-size:.85rem}
+  .prog{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:.9rem;color:var(--mut)}
+  .prog progress{flex:1;height:10px;accent-color:var(--acc)}
+  section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px}
+  .model{background:var(--soft);border-radius:8px;padding:10px 12px;margin:8px 0}
+  .model div{margin:4px 0}
+  .say{padding:0 8px;margin-left:6px;font-size:.85rem}
+  .tip{border-left:4px solid var(--acc);background:var(--soft);padding:10px 12px;border-radius:8px;margin:10px 0}
+  .goal{background:var(--soft);border-radius:8px;padding:8px 12px;margin-top:8px}
+  .done{display:flex;align-items:center;gap:8px;margin:14px 0 0;font-size:.95rem;cursor:pointer}
+  .done input{width:18px;height:18px}
+  label{display:block;margin:12px 0 4px}
+  input[type=text],textarea{width:100%;font:inherit;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+  textarea{min-height:90px;resize:vertical}
+  .gap{margin:10px 0;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+  .gap label{margin:0 0 4px}
+  .gap-row{display:flex;gap:8px;align-items:center}
+  .gap-row input{flex:1}
+  .res{font-size:.9rem;margin-top:4px;min-height:1.2em}
+  table{border-collapse:collapse;width:100%} td{border-bottom:1px solid var(--line);padding:6px 4px;vertical-align:top}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  #fallback{margin-top:10px;min-height:200px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Inglês para o Leleco</h1>
+  <div class="mut">Aulas 1 a 5 · cerca de 30 min cada · do zero ao "consigo me apresentar" · tudo que você digita é salvo neste navegador</div>
+  <div class="prog"><progress id="bar" max="5" value="0"></progress><span id="count"></span></div>
+  <nav><span id="tabs"></span><span id="status"></span></nav>
+  <div id="lesson"></div>
+  <div class="actions">
+    <button class="main" id="copy">Copiar respostas desta aula</button>
+    <button id="backup">Baixar backup</button>
+    <button id="restore">Restaurar backup</button>
+    <input type="file" id="file" accept=".json" hidden>
+  </div>
+  <textarea id="fallback" hidden></textarea>
+  <p class="mut">Dica: use sempre o mesmo navegador e não limpe os dados dele. Ao fim de cada sessão, baixe o backup.</p>
+</main>
+<script>
+// Tipos de bloco:
+// h = título de seção | p = explicação (HTML) | tip = caixa de dica
+// m = frases modelo com botão "ouvir" | v = vocabulário [inglês, português]
+// g = lacunas com botão "verificar" [{s: frase, a: [respostas aceitas]}]
+// q = resposta curta salva | a = texto livre salvo
+
+const LESSONS = [
+ {title:"Hello! Who am I?", goal:"Dizer seu nome, de onde você é e sua profissão, usando o verbo TO BE.", blocks:[
+  {h:"Aquecimento (5 min): som e ritmo"},
+  {p:"Leia cada frase em voz alta. Depois clique em <b>ouvir</b> e repita logo em seguida (eco)."},
+  {m:["Hello.","Hi, my name is Leleco.","Nice to meet you!","How are you? I'm fine, thanks."]},
+  {tip:"<b>Som do TH:</b> em <i>thanks</i> e <i>the</i>, a ponta da língua fica entre os dentes e o ar sai. Não fale \"tenks\" (com T) nem \"fanks\" (com F)."},
+  {h:"Core (15 min): o verbo TO BE (ser ou estar)"},
+  {p:"Em inglês, a frase <b>sempre</b> precisa do verbo. Em português você diz \"Eu advogado\" ou \"Eu sou advogado\"; em inglês só existe \"I am a lawyer\" (nunca \"I lawyer\").<br><br>"+
+     "<b>Eu</b> → I <b>am</b> (I'm)<br><b>Você</b> → you <b>are</b> (you're)<br><b>Ele / Ela / Isso</b> → he / she / it <b>is</b> (he's, she's, it's)<br><b>Nós / Eles</b> → we / they <b>are</b> (we're, they're)<br><br>"+
+     "<b>Negativo:</b> adicione <i>not</i> depois do verbo: I'm <b>not</b> a judge.<br><b>Pergunta:</b> inverta o verbo e o sujeito: <b>Are</b> you a lawyer?"},
+  {m:["My name is Leleco.","I'm from Brazil.","I'm a law student.","She's a lawyer.","They're my classmates.","I'm not a judge.","Are you a lawyer? — Yes, I am. / No, I'm not."]},
+  {v:[["Hello / Hi","Olá"],["My name is...","Meu nome é..."],["from","de (origem)"],["Brazil / Brazilian","Brasil / brasileiro(a)"],["student","estudante"],["lawyer","advogado(a)"],["classmate","colega de turma"],["judge","juiz(a)"]]},
+  {h:"Exercício guiado (5 min): complete com am, is, are"},
+  {g:[
+    {s:"My name ___ Leleco.", a:["is"]},
+    {s:"I ___ from Brazil.", a:["am"]},
+    {s:"She ___ a lawyer.", a:["is"]},
+    {s:"They ___ students.", a:["are"]},
+    {s:"___ you a student?", a:["are"]},
+    {s:"We ___ not judges.", a:["are"]}
+  ]},
+  {h:"Output (5 min): fale e escreva sobre você"},
+  {a:"Escreva 4 frases sobre você: nome, origem, profissão e o que estuda ou estudou. Use I'm / My name is."},
+  {a:"Fala: leia as 4 frases em voz alta, depois dite-as com Win+H (ditado do Windows) sem olhar. Cole aqui o que o computador escreveu."},
+  {h:"Lição de casa (3 min)"},
+  {a:"Escreva 3 frases sobre um colega de turma ou de trabalho usando he's / she's / they're."},
+  {h:"Autoavaliação"},
+  {q:["Nota 0-10: entender frases simples","Nota 0-10: falar sobre mim sem travar"]}
+ ]},
+
+ {title:"Law and studies", goal:"Falar sobre sua formação e sua profissão com a, an, plurais e o verbo HAVE.", blocks:[
+  {h:"Aquecimento (5 min)"},
+  {q:["Diga em inglês: Eu sou estudante de Direito.","Diga em inglês: Ela é advogada."]},
+  {h:"Core (15 min): a / an e plurais"},
+  {p:"<b>a</b> antes de som de consoante: <i>a lawyer, a university, a court</i>.<br><b>an</b> antes de som de vogal: <i>an attorney, an exam, an hour</i>.<br><br>"+
+     "<b>Plural:</b> geralmente + s (lawyer → lawyers, judge → judges). Depois de s, sh, ch, x: + es (class → classes). Consoante + y: y vira ies (company → companies)."},
+  {tip:"<b>\"Direito\" em inglês tem três traduções:</b> <i>law</i> (o ramo/ciência do direito: \"I study law\"), <i>right</i> (um direito específico: \"the right to a lawyer\") e <i>correct</i> (certo). \"Faculdade de Direito\" = <i>law school</i>."},
+  {m:["I study law at a university in Brazil.","I'm in my last year of law school.","I have a law degree.","I want to be a judge one day.","My friend is an attorney in New York.","We have two clients this week.","The court has many cases."]},
+  {p:"<b>Verbo HAVE (ter):</b> I / you / we / they <b>have</b>; he / she / it <b>has</b>.<br><b>Negativo:</b> I <b>don't</b> have time. / She <b>doesn't</b> have a car."},
+  {v:[["law","direito (ciência jurídica)"],["law school","faculdade de Direito"],["lawyer","advogado(a)"],["attorney","advogado(a) (termo muito usado nos EUA)"],["judge","juiz(a)"],["court","tribunal"],["client","cliente"],["case","processo / caso"],["contract","contrato"],["exam","prova"],["degree","diploma / graduação"],["law firm","escritório de advocacia"]]},
+  {tip:"<b>Cuidado:</b> \"I have 30 years\" está errado. Para idade, use <b>I am 30 years old</b>. \"Tenho 30 anos\" = <i>I'm 30</i>."},
+  {h:"Exercício guiado (5 min)"},
+  {g:[
+    {s:"I ___ a law degree.", a:["have"]},
+    {s:"She ___ a court case this week.", a:["has"]},
+    {s:"He ___ an exam tomorrow.", a:["has"]},
+    {s:"I am a ___ (advogado).", a:["lawyer"]},
+    {s:"The court has two ___ (juiz).", a:["judges"]},
+    {s:"We ___ good clients.", a:["have"]}
+  ]},
+  {h:"Output (8 min)"},
+  {a:"Escreva 3 frases sobre sua formação: onde você estuda ou estudou, em que ano está ou quando terminou (use a/an e have/has)."},
+  {a:"Fala: diga em voz alta, com Win+H, em 30 segundos: \"I study law at...\". Cole o texto ditado aqui."},
+  {h:"Lição de casa (3 min)"},
+  {a:"Escreva 4 frases: I have..., I am a..., My friend has..., My colleagues are..."},
+  {h:"Autoavaliação"},
+  {q:["Nota 0-10: a / an e plurais","Nota 0-10: have / has","Nota 0-10: falar sobre meus estudos"]}
+ ]},
+
+ {title:"My daily routine", goal:"Descrever sua rotina de todo dia com o present simple.", blocks:[
+  {h:"Aquecimento (5 min)"},
+  {q:["Diga em inglês: Eu estudo à noite.","Diga em inglês: Eu trabalho de segunda a sexta."]},
+  {h:"Core (15 min): present simple"},
+  {p:"Para <b>I, you, we, they</b>: use o verbo puro (I <b>work</b>, they <b>study</b>).<br>Para <b>he, she, it</b>: acrescente <b>s</b> (he <b>works</b>, she <b>studies</b>).<br><br>"+
+     "<b>Negativo:</b> I / you / we / they → <b>don't</b> + verbo (I don't work on Sundays). He / she / it → <b>doesn't</b> + verbo puro (She doesn't work on Sundays).<br>"+
+     "<b>Pergunta:</b> <b>Do</b> you work on Saturdays? / <b>Does</b> she work on Saturdays?"},
+  {tip:"<b>Ortografia com -s:</b> verbos terminados em s, sh, ch, x, o → + es (watch → watches, go → goes). Consoante + y → ies (study → studies). Mas <i>have</i> vira <i>has</i>."},
+  {p:"<b>Expressões de tempo:</b> <i>at 8 a.m.</i> (às 8h) · <i>in the morning / afternoon / evening</i> (de manhã / à tarde / à noite) · <i>on Mondays</i> (às segundas) · <i>every day</i> (todo dia)."},
+  {m:["I wake up at 6 a.m.","I usually have breakfast at home.","I go to the law firm on Mondays.","I don't work on Sundays.","She works at a court in the morning.","My clients call me every afternoon.","I finish work at 6 p.m.","Do you study in the evening?"]},
+  {v:[["wake up","acordar"],["have breakfast","tomar café da manhã"],["go to work","ir trabalhar"],["finish","terminar"],["go to bed","ir dormir"],["usually","geralmente"],["always / never","sempre / nunca"],["every day","todo dia"]]},
+  {h:"Exercício guiado (5 min): verbo na forma certa"},
+  {g:[
+    {s:"I ___ up at 6 a.m. (acordar)", a:["wake"]},
+    {s:"She ___ at a law firm. (trabalhar)", a:["works"]},
+    {s:"He doesn't ___ on Sundays. (estudar)", a:["study"]},
+    {s:"___ you work on Saturdays?", a:["do"]},
+    {s:"My client ___ me every day. (ligar)", a:["calls"]},
+    {s:"The meeting ___ at 6 p.m. (terminar)", a:["finishes"]},
+    {s:"We ___ to court on Tuesdays. (ir)", a:["go"]}
+  ]},
+  {h:"Output (8 min)"},
+  {a:"Escreva sua rotina de um dia útil em 5 frases. Use at, in the morning, every day e pelo menos um don't."},
+  {a:"Fala: conte sua rotina em 1 minuto com Win+H, sem ler. Cole aqui o texto ditado."},
+  {h:"Lição de casa (3 min)"},
+  {a:"Escreva 3 frases negativas sobre o que você NÃO faz no fim de semana (don't / doesn't)."},
+  {h:"Autoavaliação"},
+  {q:["Nota 0-10: he / she + s","Nota 0-10: do / does nas perguntas","Nota 0-10: falar sobre minha rotina"]}
+ ]},
+
+ {title:"Questions and what I can do", goal:"Fazer perguntas básicas (what, where, why...) e falar sobre o que você consegue fazer com can.", blocks:[
+  {h:"Aquecimento (5 min)"},
+  {q:["Diga em inglês: Onde você trabalha?","Diga em inglês: Você fala inglês?"]},
+  {h:"Core (15 min): perguntas com Wh- e can"},
+  {p:"<b>What</b> (o que) · <b>Where</b> (onde) · <b>When</b> (quando) · <b>Who</b> (quem) · <b>Why</b> (por que) · <b>How</b> (como).<br><br>"+
+     "<b>Estrutura:</b> Wh- + do / does + sujeito + verbo puro: <b>Where do</b> you work? <b>Why does</b> she study law?<br>"+
+     "Com o verbo <i>to be</i>, não use do: <b>Where are</b> you from? <b>What is</b> your name?<br><br>"+
+     "<b>Can</b> (poder / saber / conseguir) não muda com a pessoa e vem sem \"to\" depois: I <b>can</b> read contracts. He <b>can</b> help you. "+
+     "<b>Negativo:</b> <b>can't</b> (cannot). <b>Pergunta:</b> <b>Can</b> you help me? → Yes, I can. / No, I can't."},
+  {m:["What do you do?","Where do you work?","Why do you want to learn English?","Do you like criminal law?","Can you help me with this contract?","I can understand a lot, but I can't speak fluently yet.","How long is the course?","When is the exam?"]},
+  {tip:"<b>Falsos cognatos (palavras parecidas que significam outra coisa):</b>"},
+  {v:[["actually","na verdade (NÃO \"atualmente\", que é currently)"],["pretend","fingir (NÃO \"pretender\", que é intend)"],["library","biblioteca (NÃO \"livraria\", que é bookstore)"],["eventually","no fim, finalmente (NÃO \"eventualmente\", que é possibly)"],["assist","ajudar (NÃO \"assistir\", que é watch)"]]},
+  {h:"Exercício guiado (5 min)"},
+  {g:[
+    {s:"___ do you study? — At a university in Brazil.", a:["where","where?"]},
+    {s:"___ do you study law? — Because I like justice.", a:["why","why?"]},
+    {s:"___ is your boss? — Dr. Silva.", a:["who","who?"]},
+    {s:"___ you speak English?", a:["can"]},
+    {s:"I can ___ contracts. (ler)", a:["read"]},
+    {s:"What ___ you do?", a:["do"]}
+  ]},
+  {h:"Output (8 min)"},
+  {a:"Escreva 3 perguntas que você faria a um cliente novo (use What, Where, Can)."},
+  {a:"Fala: responda em voz alta, com Win+H: What do you do? Where do you study? Can you speak English? Cole aqui o texto ditado."},
+  {h:"Lição de casa (3 min)"},
+  {a:"Escreva 3 frases com can / can't sobre o que você consegue e não consegue fazer em inglês hoje."},
+  {h:"Autoavaliação"},
+  {q:["Nota 0-10: fazer perguntas com what / where / why","Nota 0-10: usar can / can't"]}
+ ]},
+
+ {title:"Past and my professional story", goal:"Contar sua história profissional no passado e se apresentar em 1 minuto.", blocks:[
+  {h:"Aquecimento (5 min)"},
+  {q:["Diga em inglês: Eu trabalhei em um escritório.","Diga em inglês: Eu tenho uma prova amanhã."]},
+  {h:"Core (15 min): past simple"},
+  {p:"<b>Verbos regulares:</b> + ed (work → worked, study → studied, graduate → graduated).<br>"+
+     "<b>Verbos irregulares</b> (decore os 5 primeiros): go → <b>went</b>, have → <b>had</b>, make → <b>made</b>, take → <b>took</b>, get → <b>got</b>.<br><br>"+
+     "<b>Negativo:</b> didn't + verbo puro: I <b>didn't study</b> yesterday.<br><b>Pergunta:</b> <b>Did</b> you <b>go</b> to court yesterday? (depois de did, o verbo volta ao puro)."},
+  {tip:"<b>Expressões de passado:</b> <i>yesterday</i> (ontem) · <i>last week / month / year</i> (semana / mês / ano passado) · <i>in 2020</i> · <i>two years ago</i> (há dois anos)."},
+  {m:["I graduated in law in 2020.","I worked as an intern at a law firm.","Last year I studied for the OAB exam.","I didn't have much time for English.","Did you go to court yesterday?","I started learning English this year.","Now I'm learning English to work with international clients."]},
+  {v:[["graduated","formei-me"],["intern / internship","estagiário / estágio"],["OAB exam","exame da OAB"],["ago","atrás (two years ago = há dois anos)"],["international","internacional"],["to be promoted","ser promovido(a)"]]},
+  {h:"Exercício guiado (5 min)"},
+  {g:[
+    {s:"I ___ (work) at a law firm last year.", a:["worked"]},
+    {s:"She ___ (go) to court yesterday.", a:["went"]},
+    {s:"We ___ (have) a meeting last week.", a:["had"]},
+    {s:"I ___ study on Sunday. (negativo)", a:["didn't","did not"]},
+    {s:"___ you take the exam last year?", a:["did"]},
+    {s:"I ___ (graduate) in 2020.", a:["graduated"]}
+  ]},
+  {h:"Leitura (3 min)"},
+  {p:"<i>Hi, my name is Leleco. I graduated in law in 2020. After that, I worked as an intern at a law firm for two years. Now I work with small companies. I'm learning English because I want to work with international clients. Nice to meet you!</i>"},
+  {q:["Quando o Leleco se formou?","O que ele fez depois da faculdade?","Por que ele estuda inglês?"]},
+  {h:"Output (10 min): sua história profissional"},
+  {a:"Escreva sua apresentação de 4 a 5 frases: quem você é, o que estudou, o que já fez e o que quer fazer."},
+  {a:"Escreva 3 frases para o seu perfil do LinkedIn (seção \"Sobre\") usando past simple e present simple."},
+  {a:"Fala final: apresente-se em 1 minuto, sem ler. Grave com Win+H e cole aqui o texto ditado."},
+  {h:"Lição de casa (3 min)"},
+  {a:"Escreva 5 frases sobre o que você fez na última semana (past simple). Pelo menos 2 verbos irregulares."},
+  {h:"Autoavaliação final"},
+  {q:["Nota 0-10: ouvir e entender frases simples","Nota 0-10: falar sobre mim no passado","Nota 0-10: me apresentar sem travar","Nota 0-10: confiança para continuar estudando"]}
+ ]}
+];
+
+const KEY = "ingles-leleco-v1";
+let data = {};
+try { data = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+let current = Number(data.current) || 0;
+const $ = id => document.getElementById(id);
+const el = (tag, props, parent) => { const n = Object.assign(document.createElement(tag), props); parent && parent.appendChild(n); return n; };
+
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(data));
+    $("status").textContent = "Salvo às " + new Date().toLocaleTimeString("pt-BR");
+  } catch (e) {
+    $("status").textContent = "Não foi possível salvar. Baixe o backup.";
+  }
+}
+function speak(text) {
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US"; u.rate = 0.9;
+  speechSynthesis.speak(u);
+}
+function field(parent, tag, id, label) {
+  el("label", {htmlFor: id, textContent: label}, parent);
+  const f = el(tag, {id, value: data[id] || "", spellcheck: false}, parent);
+  if (tag === "input") f.type = "text";
+  f.dataset.label = label;
+  f.addEventListener("input", () => { data[id] = f.value; save(); });
+}
+function gapField(parent, id, item) {
+  const row = el("div", {className: "gap"}, parent);
+  el("label", {htmlFor: id, textContent: item.s}, row);
+  const wrap = el("div", {className: "gap-row"}, row);
+  const inp = el("input", {id, type: "text", value: data[id] || "", spellcheck: false}, wrap);
+  inp.dataset.label = item.s;
+  const btn = el("button", {textContent: "verificar"}, wrap);
+  const res = el("div", {className: "res"}, row);
+  const check = () => {
+    const v = inp.value.trim().toLowerCase().replace(/[?.!]$/, "");
+    const ok = item.a.some(x => x.toLowerCase() === v);
+    res.textContent = ok ? "✔ Correto!" : "✘ Tente de novo. Resposta esperada: " + item.a[0];
+    res.style.color = ok ? "var(--ok)" : "var(--bad)";
+  };
+  btn.onclick = check;
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+  inp.addEventListener("input", () => { data[id] = inp.value; save(); });
+}
+function renderProgress() {
+  const done = Object.values(data.done || {}).filter(Boolean).length;
+  $("bar").value = done;
+  $("count").textContent = `${done} de ${LESSONS.length} aulas concluídas`;
+}
+function render() {
+  $("tabs").innerHTML = "";
+  LESSONS.forEach((l, i) => el("button", {textContent: "Aula " + (i + 1), className: i === current ? "on" : "", onclick: () => { current = data.current = i; save(); render(); }}, $("tabs")));
+  const root = $("lesson"), lesson = LESSONS[current];
+  root.innerHTML = ""; $("fallback").hidden = true;
+  el("h2", {textContent: `Aula ${current + 1}: ${lesson.title}`}, root);
+  el("div", {className: "goal", textContent: "Objetivo: " + lesson.goal}, root);
+  const doneLabel = el("label", {className: "done"}, root);
+  const cb = el("input", {type: "checkbox", checked: !!(data.done && data.done[current + 1])}, doneLabel);
+  cb.onchange = () => { data.done = data.done || {}; data.done[current + 1] = cb.checked; save(); renderProgress(); };
+  doneLabel.append("Marquei esta aula como concluída");
+  let box;
+  lesson.blocks.forEach((b, i) => {
+    const id = `l${current + 1}-${i}`;
+    if (b.h) { box = el("section", {}, root); el("h3", {textContent: b.h}, box); }
+    if (!box) { box = el("section", {}, root); }
+    if (b.p) el("p", {innerHTML: b.p}, box);
+    if (b.tip) el("div", {className: "tip", innerHTML: b.tip}, box);
+    if (b.m) { const m = el("div", {className: "model"}, box); b.m.forEach(s => { const line = el("div", {textContent: s, lang: "en"}, m); el("button", {className: "say", textContent: "ouvir", onclick: () => speak(s)}, line); }); }
+    if (b.v) { const t = el("table", {}, box); b.v.forEach(([en, pt]) => { const tr = el("tr", {}, t); el("td", {textContent: en, lang: "en"}, tr); el("td", {textContent: pt}, tr); }); }
+    if (b.g) b.g.forEach((item, j) => gapField(box, `${id}-${j}`, item));
+    if (b.q) b.q.forEach((q, j) => field(box, "input", `${id}-${j}`, q));
+    if (b.a) field(box, "textarea", id, b.a);
+  });
+  renderProgress();
+}
+function answersText() {
+  const fields = [...$("lesson").querySelectorAll("input[type=text],textarea")];
+  return `Corrija minha AULA ${current + 1}: ${LESSONS[current].title}\n\n` +
+    fields.map((f, i) => `${i + 1}. ${f.dataset.label}\n-> ${f.value.trim() || "(em branco)"}`).join("\n\n");
+}
+$("copy").onclick = async () => {
+  const text = answersText();
+  try {
+    await navigator.clipboard.writeText(text);
+    $("status").textContent = "Copiado. Cole no chat com Ctrl+V.";
+  } catch (e) {
+    const f = $("fallback"); f.hidden = false; f.value = text; f.select();
+    $("status").textContent = "Selecione o texto abaixo e use Ctrl+C.";
+  }
+};
+$("backup").onclick = () => {
+  const a = el("a", {href: URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type: "application/json"})), download: "leleco-respostas.json"});
+  a.click(); URL.revokeObjectURL(a.href);
+};
+$("restore").onclick = () => $("file").click();
+$("file").onchange = async e => {
+  try {
+    data = {...data, ...JSON.parse(await e.target.files[0].text())};
+    save(); render();
+  } catch (err) { $("status").textContent = "Arquivo de backup inválido."; }
+  e.target.value = "";
+};
+render();
+</script>
+</body>
+</html>
